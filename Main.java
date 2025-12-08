@@ -3,8 +3,6 @@ package ru.evstafeva.main;
 import ru.evstafeva.errors.Check;
 import ru.evstafeva.main.annotations.*;
 import ru.evstafeva.main.lines.*;
-import ru.evstafeva.main.testing.ToStringTest;
-import ru.evstafeva.main.testing.ValidateTest;
 
 import java.util.Scanner;
 import java.lang.reflect.Method;
@@ -265,16 +263,6 @@ public class Main {
                                             System.out.println("  - " + area);
                                         }
                                     }
-
-                                    // Простая логика кеширования
-                                    System.out.println("\nЛогика кеширования:");
-                                    for (String area : areas) {
-                                        System.out.println("  • " + area + ": значение будет сохранено в кеше");
-                                    }
-
-                                    if (areas.length == 0) {
-                                        System.out.println("  Нет данных для кеширования");
-                                    }
                                 }
 
                                 break;
@@ -295,8 +283,8 @@ public class Main {
                     subtask2 = true;
                     while (subtask2) {
                         System.out.println("\nНомер подзадания:");
-                        System.out.println("1 - 1.ToString");
-                        System.out.println("2 - Люди и номера");
+                        System.out.println("1 - 1. ToString");
+                        System.out.println("2 - 4. Validate");
                         System.out.print("Ваш выбор: ");
                         choice1 = check.checkAnInteger();
                         switch (choice1) {
@@ -304,7 +292,7 @@ public class Main {
                                 System.out.println("\n------Запуск JUnit тестов ToString------\n");
 
                                 org.junit.runner.JUnitCore junit = new org.junit.runner.JUnitCore();
-                                org.junit.runner.Result result = junit.run(ToStringTest.class);
+                                org.junit.runner.Result result = junit.run(ru.evstafeva.main.testing.ToStringTest.class);
 
                                 System.out.println("------Результаты тестов------");
                                 System.out.println("Всего тестов: " + result.getRunCount());
@@ -312,11 +300,14 @@ public class Main {
                                 System.out.println("Время тестирования: " + result.getRunTime() + "ms");
 
                                 if (result.wasSuccessful()) {
-                                    System.out.println("Все тесты пройдены");
+                                    System.out.println("Все тесты пройдены!");
+                                    System.out.println("*Поля с @ToString(Mode.YES) или без аннотации отображаются");
+                                    System.out.println("*Поля с @ToString(Mode.NO) не попадают в вывод");
                                 } else {
-                                    System.out.println("Проваленные тесты:");
+                                    System.out.println("*Проваленные тесты:");
                                     for (org.junit.runner.notification.Failure failure : result.getFailures()) {
-                                        System.out.println(failure.getTestHeader() + ": " + failure.getMessage());
+                                        System.out.println("  - " + failure.getDescription().getMethodName() +
+                                                ": " + failure.getMessage());
                                     }
                                 }
                                 break;
@@ -324,22 +315,25 @@ public class Main {
                             case 2: {
                                 System.out.println("\n------Запуск JUnit тестов Validate------\n");
 
-                                try {
-                                    // Создаем экземпляр теста и запускаем методы
-                                    ValidateTest test = new ValidateTest();
+                                org.junit.runner.JUnitCore junit = new org.junit.runner.JUnitCore();
+                                org.junit.runner.Result result = junit.run(ru.evstafeva.main.testing.ValidateTest.class);
 
-                                    System.out.println("Запуск testValidateExtractsClassesCorrectly...");
-                                    test.testValidateExtractsClassesCorrectly();
-                                    System.out.println("testValidateExtractsClassesCorrectly - пройден");
+                                System.out.println("------Результаты тестов------");
+                                System.out.println("Всего тестов: " + result.getRunCount());
+                                System.out.println("Провалено: " + result.getFailureCount());
+                                System.out.println("Время тестирования: " + result.getRunTime() + "ms");
 
-                                    System.out.println("Запуск testValidateThrowsExceptionForEmptyArray...");
-                                    test.testValidateThrowsExceptionForEmptyArray();
-                                    System.out.println("testValidateThrowsExceptionForEmptyArray - пройден");
-
-                                    System.out.println("Все тесты пройдены");
-
-                                } catch (Exception e) {
-                                    System.out.println("Тест не пройден:" + e.getMessage());
+                                if (result.wasSuccessful()) {
+                                    System.out.println("Все тесты пройдены успешно!");
+                                    System.out.println("*Аннотация @Validate корректно извлекает классы");
+                                    System.out.println("*Пустой массив вызывает исключение");
+                                    System.out.println("*Реальный класс Line4 правильно аннотирован");
+                                } else {
+                                    System.out.println("*Проваленные тесты:");
+                                    for (org.junit.runner.notification.Failure failure : result.getFailures()) {
+                                        System.out.println("  - " + failure.getDescription().getMethodName() +
+                                                ": " + failure.getMessage());
+                                    }
                                 }
                                 break;
                             }
